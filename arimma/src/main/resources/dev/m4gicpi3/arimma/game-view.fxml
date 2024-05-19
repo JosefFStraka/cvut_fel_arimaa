@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.scene.control.skin.SplitPaneSkin.Content?>
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="dev.m4gicpi3.arimma.Controllers.GameController"
+            fx:id="mainPane">
+    <top>
+        <GridPane hgap="10.0" vgap="10.0">
+        </GridPane>
+    </top>
+    <left>
+        <FlowPane fx:id="leftPane" BorderPane.alignment="CENTER_RIGHT" alignment="CENTER_RIGHT" orientation="VERTICAL" >
+        </FlowPane>
+    </left>
+    <center>
+        <GridPane gridLinesVisible="true" alignment="CENTER" fx:id="mainGameGridPane">
+        </GridPane>
+    </center>
+    <right>
+        <FlowPane fx:id="rightPane" BorderPane.alignment="CENTER_LEFT" orientation="VERTICAL">
+        </FlowPane>
+    </right>
+</BorderPane>
