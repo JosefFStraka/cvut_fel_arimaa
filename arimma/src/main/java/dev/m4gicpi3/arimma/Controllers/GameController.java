@@ -34,6 +34,10 @@ public class GameController {
         logger.info("Initialize");
         setupBoard();
         setupPieces();
+
+        Stage stage = MainApplication.mainScemeManager.getMainStage();
+        stage.setHeight(Settings.TILE_SIZE * Settings.FIELD_HEIGHT + 80);
+        stage.setWidth(Settings.TILE_SIZE * (Settings.FIELD_WIDTH + 4));
     }
 
     private void setupBoard() {
@@ -42,9 +46,15 @@ public class GameController {
         mainGameGridPane.setPrefSize(Settings.TILE_SIZE * Settings.FIELD_WIDTH, Settings.TILE_SIZE * Settings.FIELD_HEIGHT);
         for (int i = 0; i < Settings.FIELD_HEIGHT; i++) {
             for (int j = 0; j < Settings.FIELD_WIDTH; j++) {
-                Button l = new Button(i + "" + j);
-                l.setPrefSize(Settings.TILE_SIZE, Settings.TILE_SIZE);
-                mainGameGridPane.add(l, i, j);
+                StackPane root = new StackPane();
+                root.setPrefSize(Settings.TILE_SIZE, Settings.TILE_SIZE);
+
+                root.minWidthProperty().bind(root.heightProperty());
+                root.maxWidthProperty().bind(root.heightProperty());
+
+                Label l = new Label(i + "" + j);
+                root.getChildren().add(l);
+                mainGameGridPane.add(root, i, j);
             }
         }
     }
