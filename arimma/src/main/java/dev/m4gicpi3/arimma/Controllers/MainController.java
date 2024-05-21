@@ -20,8 +20,6 @@ public class MainController {
         Stage mainStage = MainApplication.mainScemeManager.getMainStage();
 
         mainStage.setTitle("Game Window");
-        mainStage.setMinHeight(Settings.TILE_SIZE * Settings.FIELD_HEIGHT + 40);
-        mainStage.setMinWidth(Settings.TILE_SIZE * (Settings.FIELD_WIDTH + 4));
     }
 
     @FXML
