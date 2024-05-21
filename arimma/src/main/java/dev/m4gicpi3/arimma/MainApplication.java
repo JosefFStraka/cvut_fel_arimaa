@@ -6,6 +6,8 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class MainApplication extends Application {
@@ -37,7 +39,14 @@ public class MainApplication extends Application {
     private void loadScene(String name) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(name+".fxml"));
         Scene scene = new Scene(fxmlLoader.load(), Settings.WINDOW_WIDTH, Settings.WINDOW_HEIGHT);
-        scene.getStylesheets().add(getClass().getResource("root.css").toExternalForm());
+
+        try {
+            scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("root.css")).toExternalForm());
+        } catch (NullPointerException e) {
+            logger.log(Level.WARNING, "Failed to load scene css", e);
+        }
+
         mainScemeManager.addScene(name, scene);
+
     }
 }

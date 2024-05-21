@@ -27,6 +27,6 @@ public class SceneManager {
     public void setScane(String name) {
         logger.info("setting scene to "+name);
         Scene scene = sceneMap.get(name);
-        this.mainStage.setScene(scene);
+        mainStage.setScene(scene);
     }
 }
