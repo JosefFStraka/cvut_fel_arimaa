@@ -2,8 +2,8 @@ package dev.m4gicpi3.arimma.Controllers;
 
 import dev.m4gicpi3.arimma.Enums.GamePieceType;
 import dev.m4gicpi3.arimma.Enums.GameState;
-import dev.m4gicpi3.arimma.Enums.MoveType;
 import dev.m4gicpi3.arimma.Enums.PlayerColor;
+import dev.m4gicpi3.arimma.Helpers.BoardMovementHelper;
 import dev.m4gicpi3.arimma.MainApplication;
 import dev.m4gicpi3.arimma.Models.*;
 import dev.m4gicpi3.arimma.Settings;
@@ -17,7 +17,6 @@ import javafx.scene.Node;
 
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -35,8 +34,9 @@ public class GameController {
     public FlowPane rightPane;
 
     private final GameBoard gameBoard;
-
+    private final BoardMovementHelper boardMovementHelper;
     private GameState gameState;
+
     private GamePiece selectedGP = null;
     private Pane selectedGPPane = null;
 
@@ -46,21 +46,16 @@ public class GameController {
     private GamePlayer currentPlayer;
 
     private int remainingMoves = 0;
-    private final ArrayList<Position> moveDirections;
+
     public GameController() {
         gameState = GameState.BOARD_SETUP;
 
         gameBoard = new GameBoard();
+        boardMovementHelper = new BoardMovementHelper(gameBoard);
 
         goldPlayer = new GamePlayer(PlayerColor.GOLD, false);
         silverPlayer = new GamePlayer(PlayerColor.SILVER, false);
         currentPlayer = null;
-
-        moveDirections = new ArrayList<>(4);
-        moveDirections.add(new Position( 0, -1));
-        moveDirections.add(new Position(-1, 0));
-        moveDirections.add(new Position( 1, 0));
-        moveDirections.add(new Position( 0, 1));
     }
 
     public void initialize() {
@@ -225,31 +220,6 @@ public class GameController {
         selectedGP = null;
         gameLogic();
     }
-    private ArrayList<GamePieceMove> playing_GetPossibleMoves(Position pos) {
-        ArrayList<GamePieceMove> movePositions = new ArrayList<>();
-        GamePiece gp = gameBoard.getPiece(pos);
-        //TODO: arimma frozen rules
-
-        int dirStart = gp.getColor() == PlayerColor.GOLD ? 0 : 1;
-        int dirEnd = gp.getColor() == PlayerColor.GOLD ? 3 : 4;
-
-        for (int i = dirStart; i < dirEnd; i++) {
-            Position direction = moveDirections.get(i);
-            Position movePos = new Position(pos.getX() + direction.getX(), pos.getY() + direction.getY());
-
-            if (gameBoard.isPositionInbound(movePos)) {
-                GamePiece gpInDir = gameBoard.getPiece(movePos);
-                if (gpInDir == null) {
-                    GamePieceMove gpm = new GamePieceMove(gp, pos, movePos, MoveType.NORMAL_MOVE);
-
-                    movePositions.add(gpm);
-                }
-            }
-        }
-
-        logger.info("found " + movePositions.size() + " possible moves");
-        return movePositions;
-    }
 
     private void playing_HandlePieceClicked(GamePiece gp, Position pos) {
         clearAllHighlights();
@@ -264,7 +234,7 @@ public class GameController {
             selectedNode.getStyleClass().add("game-piece-selected");
         }
 
-        ArrayList<GamePieceMove> movePositions = playing_GetPossibleMoves(pos);
+        ArrayList<GamePieceMove> movePositions = boardMovementHelper.getPossibleMoves(pos);
 
         for (GamePieceMove gpm : movePositions) {
             logger.finest("Adding " + gpm + " to possible moves of " + gp + " at " + pos);
@@ -358,6 +328,8 @@ public class GameController {
                 if (winner != null) {
                     gameState = GameState.ENDED;
                     logger.info("Player " + winner + " won");
+                    gameLogic();
+                    return;
                 }
 
                 if (remainingMoves == 0) {
