@@ -23,4 +23,12 @@ public class GamePiece {
     public String getImageName() {
         return getColor().getLongString() + type.getName();
     }
+
+    @Override
+    public String toString() {
+        return "GamePiece{" +
+                "color=" + color.getLongString() +
+                ", type=" + type +
+                '}';
+    }
 }
