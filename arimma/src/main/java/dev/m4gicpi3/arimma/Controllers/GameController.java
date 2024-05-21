@@ -4,6 +4,7 @@ import dev.m4gicpi3.arimma.Enums.GamePieceType;
 import dev.m4gicpi3.arimma.Enums.GameState;
 import dev.m4gicpi3.arimma.Enums.PlayerColor;
 import dev.m4gicpi3.arimma.MainApplication;
+import dev.m4gicpi3.arimma.Models.GameBoard;
 import dev.m4gicpi3.arimma.Models.GamePlayer;
 import dev.m4gicpi3.arimma.Models.Position;
 import dev.m4gicpi3.arimma.Settings;
@@ -36,7 +37,7 @@ public class GameController {
     @FXML
     public FlowPane rightPane;
 
-    private GamePiece[][] board;
+    private GameBoard gameBoard;
 
     private GameState gameState;
     private GamePiece selectedGP = null;
@@ -53,7 +54,9 @@ public class GameController {
 
     public GameController() {
         gameState = GameState.BOARD_SETUP;
-        board = new GamePiece[Settings.FIELD_SIZE][Settings.FIELD_SIZE];
+
+        gameBoard = new GameBoard();
+
         players = new GamePlayer[2];
         players[0] = new GamePlayer(PlayerColor.GOLD, false);
         players[1] = new GamePlayer(PlayerColor.SILVER, false);
@@ -106,8 +109,8 @@ public class GameController {
 
     private void handleBoardSetupTileClicked(Position pos) {
         logger.info("Tile clicked");
-        if (selectedGP != null && board[pos.getY()][pos.getX()] == null) {
-            board[pos.getY()][pos.getX()] = selectedGP;
+        if (selectedGP != null && gameBoard.getPiece(pos) == null) {
+            gameBoard.setPiece(pos, selectedGP);
             gamePiecesToPlace.remove(selectedGP);
             selectedGP = null;
             remainingMoves -= 1;
@@ -171,7 +174,9 @@ public class GameController {
             }
         }
 
-        handleBoardSetupPieceClicked(firstGp, firstPane);
+        if (firstGp != null) {
+            handleBoardSetupPieceClicked(firstGp, firstPane);
+        }
     }
 
     private void prepareBoardForPlaying() {
@@ -200,9 +205,8 @@ public class GameController {
                     } else {
                         updateNextPlayer();
                         gameState = GameState.PLAYING;
-                        logger.info("Game state changed to playing");
+                        logger.info("GAMESTATE changed to playing");
                         prepareBoardForPlaying();
-                        return;
                     }
                 }
 
@@ -238,7 +242,8 @@ public class GameController {
         mainGameGridPane.setPrefSize(Settings.TILE_SIZE * Settings.FIELD_SIZE, Settings.TILE_SIZE * Settings.FIELD_SIZE);
         for (int i = 0; i < Settings.FIELD_SIZE; i++) {
             for (int j = 0; j < Settings.FIELD_SIZE; j++) {
-                GamePiece piece = board[i][j];
+                Position currentPos = new Position(j, i);
+                GamePiece piece = gameBoard.getPiece(currentPos);
                 Pane pane = new Pane();
                 if (piece != null) {
                     Image img = fetchPieceImage(piece);
@@ -259,35 +264,5 @@ public class GameController {
             currentPlayerLabel.setText("Current player:" + currentPlayer.getColor().getLongString());
         }
         gameStateLabel.setText(gameState.name());
-    }
-
-
-    private void setupPieces() {
-        //for 2 players
-        for (int i = 0; i < 2; i++) {
-            final PlayerColor color = PlayerColor.values()[i];
-
-            //select pane to which assign pieces to
-            FlowPane fp = null;
-            if (color.equals(PlayerColor.GOLD)) {
-                fp = leftPane;
-            } else {
-                fp = rightPane;
-            }
-
-            //add peaces to pane base on GameSettings
-            for (Map.Entry<GamePieceType, Integer> gamePieceTypeIntegerEntry : Settings.GamePiecesCounts.entrySet()) {
-                GamePieceType type = gamePieceTypeIntegerEntry.getKey();
-                int count = gamePieceTypeIntegerEntry.getValue();
-                for (int j = 0; j < count; j++) {
-                    GamePiece newGP = new GamePiece(color, type);
-
-                    //newGP.getStyleClass().add("game-piece");
-                    //newGP.addEventHandler(MouseEvent.MOUSE_CLICKED, pieceSelectionHandler);
-
-                    // fp.getChildren().add(newGP);
-                }
-            }
-        }
     }
 }
