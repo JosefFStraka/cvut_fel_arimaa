@@ -27,6 +27,9 @@ public class MainApplication extends Application {
 
     public static void main(String[] args) {
         logger.info("main");
+
+        Logger.getGlobal().setLevel(Level.FINE);
+
         Settings.init();
         launch();
     }

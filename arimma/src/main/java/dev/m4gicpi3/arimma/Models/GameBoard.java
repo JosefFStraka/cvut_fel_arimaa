@@ -2,14 +2,13 @@ package dev.m4gicpi3.arimma.Models;
 
 import dev.m4gicpi3.arimma.Controllers.GameController;
 import dev.m4gicpi3.arimma.Settings;
-import javafx.geometry.Pos;
 
 import java.util.logging.Logger;
 
 public class GameBoard {
 
     private static final Logger logger = Logger.getLogger(GameController.class.getName());
-    private GamePiece[][] board;
+    private final GamePiece[][] board;
 
     public GameBoard() {
         this.board = new GamePiece[Settings.FIELD_SIZE][Settings.FIELD_SIZE];
@@ -42,18 +41,5 @@ public class GameBoard {
             board[pos.getY()][pos.getX()] = piece;
         }
         return "";
-    }
-
-    public Position getPiecePosition(GamePiece gp) {
-
-        for (int i = 0; i < Settings.FIELD_SIZE; i++) {
-            for (int j = 0; j < Settings.FIELD_SIZE; j++) {
-                if (board[i][j] == gp) {
-                    return new Position(j, i);
-                }
-            }
-        }
-
-        return null;
     }
 }

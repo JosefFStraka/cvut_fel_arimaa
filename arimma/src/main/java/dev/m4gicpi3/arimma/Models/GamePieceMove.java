@@ -3,10 +3,10 @@ package dev.m4gicpi3.arimma.Models;
 import dev.m4gicpi3.arimma.Enums.MoveType;
 
 public class GamePieceMove {
-    private GamePiece owner;
-    private Position from;
-    private Position to;
-    private MoveType moveType;
+    private final GamePiece owner;
+    private final Position from;
+    private final Position to;
+    private final MoveType moveType;
 
     public GamePiece getOwner() {
         return owner;
