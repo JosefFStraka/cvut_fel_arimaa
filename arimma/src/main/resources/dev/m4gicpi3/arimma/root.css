@@ -1,0 +1,5 @@
+.game-piece {
+}
+.game-piece-selected {
+    -fx-background-color:  derive(blue, 50%);
+}

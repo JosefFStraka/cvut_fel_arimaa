@@ -35,8 +35,9 @@ public class MainApplication extends Application {
         loadScene("game-view");
     }
     private void loadScene(String name) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource(name+".fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(name+".fxml"));
         Scene scene = new Scene(fxmlLoader.load(), Settings.WINDOW_WIDTH, Settings.WINDOW_HEIGHT);
+        scene.getStylesheets().add(getClass().getResource("root.css").toExternalForm());
         mainScemeManager.addScene(name, scene);
     }
 }
