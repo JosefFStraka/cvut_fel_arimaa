@@ -10,6 +10,7 @@ public class Settings {
 
     public static final int WINDOW_HEIGHT = 600;
     public static final int WINDOW_WIDTH= 600;
+    public static final int PLAYER_MAX_MOVES = 4;
 
     public static HashMap<GamePieceType, Integer> GamePiecesCounts = null;
     
