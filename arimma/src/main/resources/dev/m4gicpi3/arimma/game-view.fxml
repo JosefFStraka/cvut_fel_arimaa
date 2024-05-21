@@ -10,14 +10,17 @@
 <BorderPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="dev.m4gicpi3.arimma.Controllers.GameController"
-            fx:id="mainPane">
+            fx:id="mainPane"
+            >
     <top>
-        <GridPane hgap="10.0" vgap="10.0">
-            <Label>Arimma</Label>
-        </GridPane>
+        <HBox>
+            <Label fx:id="gameStateLabel"> </Label>
+            <Label> | </Label>
+            <Label fx:id="currentPlayerLabel"> </Label>
+        </HBox>
     </top>
     <left>
-        <FlowPane fx:id="leftPane" orientation="VERTICAL">
+        <FlowPane fx:id="leftPane" alignment="CENTER" orientation="VERTICAL">
         </FlowPane>
     </left>
     <center>
@@ -25,7 +28,7 @@
         </GridPane>
     </center>
     <right>
-        <FlowPane fx:id="rightPane" orientation="VERTICAL">
+        <FlowPane fx:id="rightPane" alignment="CENTER" orientation="VERTICAL">
         </FlowPane>
     </right>
 </BorderPane>
