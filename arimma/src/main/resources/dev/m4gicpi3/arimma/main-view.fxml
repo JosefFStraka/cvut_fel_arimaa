@@ -12,7 +12,7 @@
   <center>
     <FlowPane alignment="CENTER" orientation="VERTICAL" vgap="10.0">
       <Button alignment="CENTER" text="Play" onAction="#onPlayButtonClick"/>
-      <Button alignment="CENTER" text="Viewer" onAction="#onViewerButtonClick"/>
+      <!--<Button alignment="CENTER" text="Viewer" onAction="#onViewerButtonClick"/>!-->
       <Button alignment="CENTER" text="Exit" onAction="#onExitButtonClick"/>
     </FlowPane>
   </center>
