@@ -24,7 +24,7 @@
         </FlowPane>
     </left>
     <center>
-        <GridPane gridLinesVisible="true" alignment="CENTER" fx:id="mainGameGridPane">
+        <GridPane styleClass="game-board" gridLinesVisible="true" alignment="CENTER" fx:id="mainGameGridPane">
         </GridPane>
     </center>
     <right>
