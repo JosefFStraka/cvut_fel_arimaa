@@ -57,8 +57,8 @@ public class GameController {
         currentPlayer = null;
 
         moveDirections = new ArrayList<>(4);
-        moveDirections.add(new Position(-1, 0));
         moveDirections.add(new Position( 0, -1));
+        moveDirections.add(new Position(-1, 0));
         moveDirections.add(new Position( 1, 0));
         moveDirections.add(new Position( 0, 1));
     }
@@ -83,12 +83,24 @@ public class GameController {
         }
     }
 
+    private void clearHighlight(Node n) {
+        n.getStyleClass().removeIf(s -> s.contains("possible-move"));
+        n.getStyleClass().removeIf(s -> s.contains("piece-selected"));
+    }
+
     private void clearAllHighlights() {
         for (int i = 0; i < Settings.FIELD_SIZE; i++) {
             for (int j = 0; j < Settings.FIELD_SIZE; j++) {
                 final int k = i * Settings.FIELD_SIZE + j;
+
+                Pane pane = (Pane)mainGameGridPane.getChildren().get(k);
+                if (pane != null && !pane.getChildren().isEmpty()) {
+                    for (Node n : pane.getChildren()) {
+                        clearHighlight(n);
+                    }
+                }
                 Node n = mainGameGridPane.getChildren().get(k);
-                n.getStyleClass().removeIf(s -> s.contains("possible-move"));
+                clearHighlight(n);
             }
         }
     }
@@ -100,7 +112,6 @@ public class GameController {
         int end = currentPlayer.getColor() == PlayerColor.GOLD ? Settings.FIELD_SIZE : 2;
         for (int i = start; i < end; i++) {
             for (int j = 0; j < Settings.FIELD_SIZE; j++) {
-                final int k = i * Settings.FIELD_SIZE + j;
                 Position pos = new Position(j, i);
                 if (gameBoard.getPiece(pos) == null) {
                     positions.add(pos);
@@ -146,11 +157,10 @@ public class GameController {
         logger.info("Preparing board for pieces setup");
         gamePiecesToPlace = new ArrayList<>(16);
 
-        for (Map.Entry<GamePieceType, Integer> gamePieceTypeIntegerEntry : Settings.GamePiecesCounts.entrySet()) {
-            GamePieceType type = gamePieceTypeIntegerEntry.getKey();
-            int count = gamePieceTypeIntegerEntry.getValue();
+        for (GamePieceType gpt : Settings.gamePieceTypes) {
+            int count = Settings.getGamePiecesInitCount(gpt);
             for (int j = 0; j < count; j++) {
-                final GamePiece gp = new GamePiece(currentPlayer.getColor(), type);
+                final GamePiece gp = new GamePiece(currentPlayer.getColor(), gpt);
                 gamePiecesToPlace.add(gp);
             }
         }
@@ -220,8 +230,10 @@ public class GameController {
         GamePiece gp = gameBoard.getPiece(pos);
         //TODO: arimma frozen rules
 
-        int directionsNum = gp.getType().getStrength() != 1 ? 4 : 3;
-        for (int i = 0; i < directionsNum; i++) {
+        int dirStart = gp.getColor() == PlayerColor.GOLD ? 0 : 1;
+        int dirEnd = gp.getColor() == PlayerColor.GOLD ? 3 : 4;
+
+        for (int i = dirStart; i < dirEnd; i++) {
             Position direction = moveDirections.get(i);
             Position movePos = new Position(pos.getX() + direction.getX(), pos.getY() + direction.getY());
 
@@ -240,25 +252,32 @@ public class GameController {
     }
 
     private void playing_HandlePieceClicked(GamePiece gp, Position pos) {
-        if (selectedGP != null ) {
-            clearAllHighlights();
-        }
+        clearAllHighlights();
         if (selectedGP == gp) {
             selectedGP = null;
-            clearAllHighlights();
             return;
         }
         selectedGP = gp;
 
+        Node selectedNode = getNodeFromBoardPos(pos);
+        if (selectedNode != null) {
+            selectedNode.getStyleClass().add("game-piece-selected");
+        }
+
         ArrayList<GamePieceMove> movePositions = playing_GetPossibleMoves(pos);
 
         for (GamePieceMove gpm : movePositions) {
+            logger.finest("Adding " + gpm + " to possible moves of " + gp + " at " + pos);
             switch (gpm.getMoveType()) {
                 case NORMAL_MOVE:
                     final int k = gpm.getTo().getY() * Settings.FIELD_SIZE + gpm.getTo().getX();
-                    Node n = mainGameGridPane.getChildren().get(k);
-                    n.getStyleClass().add("game-tile-possible-move-normal");
-                    n.setOnMouseClicked(mouseEvent -> playing_HandlePossibleMoveClicked(gpm));
+                    Node currentNode = mainGameGridPane.getChildren().get(k);
+                    currentNode.getStyleClass().add("game-tile-possible-move-normal");
+                    currentNode.setOnMouseClicked(mouseEvent -> playing_HandlePossibleMoveClicked(gpm));
+                    break;
+                case PULLING:
+                    break;
+                case PUSHING:
                     break;
             }
         }
@@ -272,9 +291,16 @@ public class GameController {
                 GamePiece gp = gameBoard.getPiece(new Position(j,i));
                 if (gp != null && gp.getColor() == currentPlayer.getColor()) {
                     //TODO: other arimma checks
-                    Node node = mainGameGridPane.getChildren().get(i * Settings.FIELD_SIZE + j);
-                    Position pos = new Position(j, i);
-                    node.setOnMouseClicked(mouseEvent -> playing_HandlePieceClicked(gp, pos));
+                    Pane pane = (Pane)mainGameGridPane.getChildren().get(i * Settings.FIELD_SIZE + j);
+                    if (pane != null) {
+                        Position pos = new Position(j, i);
+                        pane.setOnMouseClicked(mouseEvent -> playing_HandlePieceClicked(gp, pos));
+
+                        if (!pane.getChildren().isEmpty()) {
+                            Node n = pane.getChildren().get(0);
+                            n.getStyleClass().add("game-piece-selected");
+                        }
+                    }
                 }
             }
         }
@@ -345,8 +371,15 @@ public class GameController {
             case ENDED:
                 break;
         }
-
+        updateVisualStates();
         logger.fine("Current player remaining moves: " + remainingMoves);
+    }
+
+    private void updateVisualStates() {
+        if (currentPlayer != null) {
+            currentPlayerLabel.setText("Current player:" + currentPlayer.getColor().getLongString());
+        }
+        gameStateLabel.setText(gameState.name());
     }
 
     private void redrawBoard() {
@@ -377,11 +410,11 @@ public class GameController {
                 mainGameGridPane.add(pane, j, i);
             }
         }
+        updateVisualStates();
+    }
 
-        if (currentPlayer != null) {
-            currentPlayerLabel.setText("Current player:" + currentPlayer.getColor().getLongString());
-        }
-        gameStateLabel.setText(gameState.name());
+    private Node getNodeFromBoardPos(Position pos) {
+        return mainGameGridPane.getChildren().get(pos.getY() * Settings.FIELD_SIZE + pos.getX());
     }
 
     private Image fetchPieceImage(GamePiece piece) {
