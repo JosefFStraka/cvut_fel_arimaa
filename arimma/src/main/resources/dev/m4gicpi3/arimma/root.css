@@ -1,5 +1,26 @@
 .game-piece {
 }
 .game-piece-selected {
-    -fx-background-color:  derive(blue, 50%);
+    -fx-effect: innershadow( gaussian , blue, 20, 0,0,0 );
+}
+.game-tile-possible-move-normal {
+    -fx-effect: innershadow( gaussian , red, 20,0,0,0 );
+    -fx-background-color: transparent;
+}
+.game-tile-possible-move-push {
+    -fx-effect: innershadow( gaussian , green, 20,0,0,0 );
+    -fx-background-color: transparent;
+}
+.game-tile-possible-move-pull {
+    -fx-effect: innershadow( gaussian , deeppink, 20,0,0,0 );
+    -fx-background-color: transparent;
+}
+.odd {
+    -fx-background-color: black;
+}
+.even {
+    -fx-background-color: white;
+}
+.game-board {
+
 }
