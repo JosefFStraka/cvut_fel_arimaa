@@ -5,8 +5,7 @@ import dev.m4gicpi3.arimma.Enums.GamePieceType;
 import java.util.HashMap;
 
 public class Settings {
-    public static final int FIELD_HEIGHT = 8;
-    public static final int FIELD_WIDTH = 8;
+    public static final int FIELD_SIZE = 8;
     public static final int TILE_SIZE = 80;
 
     public static final int WINDOW_HEIGHT = 600;
@@ -24,3 +23,5 @@ public class Settings {
         GamePiecesCounts.put(GamePieceType.RABBIT, 8);
     }
 }
+
+
