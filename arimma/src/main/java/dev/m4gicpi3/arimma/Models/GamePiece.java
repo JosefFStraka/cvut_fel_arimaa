@@ -5,19 +5,31 @@ import dev.m4gicpi3.arimma.Enums.PlayerColor;
 
 public class GamePiece {
     private final PlayerColor color;
+    private final GamePieceType type;
+    private Position lastPosition;
+
     public PlayerColor getColor() {
         return color;
     }
-
-    private final GamePieceType type;
     public GamePieceType getType() {
         return type;
+    }
+    public Position getLastPosition() {
+        return lastPosition;
+    }
+    public void setLastPosition(Position lastPosition) {
+        this.lastPosition = lastPosition;
     }
 
     public GamePiece(PlayerColor color, GamePieceType type) {
         super();
         this.color = color;
         this.type = type;
+        this.lastPosition = null;
+    }
+
+    public boolean isStrongerThen(GamePiece other) {
+        return this.getType().getStrength() > other.getType().getStrength();
     }
 
     public String getImageName() {
