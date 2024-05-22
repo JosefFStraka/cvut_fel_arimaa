@@ -22,6 +22,8 @@ import java.util.logging.Logger;
 
 public class GameController {
     private static final Logger logger = Logger.getLogger(GameController.class.getName());
+
+    // === UI ELEMENTS ===
     @FXML
     public Label gameStateLabel;
     @FXML
@@ -30,6 +32,7 @@ public class GameController {
     public FlowPane leftPane;
     @FXML
     public FlowPane rightPane;
+    // === UI ELEMENTS ===
 
     private final GameBoard gameBoard;
     private final BoardMovementHelper boardMovementHelper;
@@ -53,8 +56,6 @@ public class GameController {
         goldPlayer = new GamePlayer(PlayerColor.GOLD, false);
         silverPlayer = new GamePlayer(PlayerColor.SILVER, false);
         currentPlayer = null;
-
-
     }
 
     public void initialize() {
@@ -247,7 +248,6 @@ public class GameController {
         remainingMoves = Settings.PLAYER_MAX_MOVES;
         gameLogic();
     }
-
 
     private void playing_HandlePossibleMoveClicked(GamePieceMove gpm) {
         logger.fine("Moving piece - " + gpm);
