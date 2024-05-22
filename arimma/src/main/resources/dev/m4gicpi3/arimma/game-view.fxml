@@ -12,6 +12,8 @@
             <Label fx:id="gameStateLabel"> </Label>
             <Label> | </Label>
             <Label fx:id="currentPlayerLabel"> </Label>
+            <Label> | </Label>
+            <Label fx:id="currentTurnsRemaining"> </Label>
         </HBox>
     </top>
     <left>
