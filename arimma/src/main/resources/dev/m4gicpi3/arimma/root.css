@@ -1,19 +1,25 @@
 .game-piece {
 }
-.game-piece-selected {
-    -fx-effect: innershadow( gaussian , blue, 20, 0,0,0 );
-}
-.game-tile-possible-move-normal {
+.game-highlight-possible-move {
     -fx-effect: innershadow( gaussian , red, 20,0,0,0 );
     -fx-background-color: transparent;
 }
-.game-tile-possible-move-push {
+.game-highlight-possible-push {
     -fx-effect: innershadow( gaussian , green, 20,0,0,0 );
     -fx-background-color: transparent;
 }
-.game-tile-possible-move-pull {
+.game-highlight-possible-pull {
     -fx-effect: innershadow( gaussian , deeppink, 20,0,0,0 );
     -fx-background-color: transparent;
+}
+
+
+
+
+
+
+.trap {
+    -fx-background-color: gray;
 }
 .odd {
     -fx-background-color: black;
