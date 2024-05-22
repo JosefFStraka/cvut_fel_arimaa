@@ -25,10 +25,6 @@ public class GameController {
     @FXML
     public Label gameStateLabel;
     @FXML
-    public Label currentPlayerLabel;
-    @FXML
-    public Label currentTurnsRemaining;
-    @FXML
     private GridPane mainGameGridPane;
     @FXML
     public FlowPane leftPane;
@@ -440,6 +436,7 @@ public class GameController {
             case PLAYING:
                 GamePlayer winner = checkForWin();
                 if (winner != null) {
+                    currentPlayer = winner;
                     gameState = GameState.ENDED;
                     logger.info("Player " + winner + " won");
                     gameLogic();
@@ -466,15 +463,23 @@ public class GameController {
     }
 
     private void updateStatesUI() {
-        if (currentPlayer != null) {
-            currentPlayerLabel.setText("Current player:" + currentPlayer.getColor().getLongString());
-        }
-        if (gameState != GameState.BOARD_SETUP) {
-            currentTurnsRemaining.setText("Remaining moves:" + remainingMoves);
+        StringBuilder sb = new StringBuilder(" ");
+        sb.append(gameState.name());
+        sb.append(" | ");
+
+        if (gameState == GameState.ENDED) {
+            sb.append("Winner is ").append(currentPlayer.getColor().getLongString()).append(" player! | ");
         } else {
-            currentTurnsRemaining.setText("");
+            if (currentPlayer != null) {
+                sb.append("Current player:").append(currentPlayer.getColor().getLongString()).append(" | ");
+            }
+            if (gameState != GameState.BOARD_SETUP) {
+                sb.append("Remaining moves:").append(remainingMoves).append(" | ");
+            }
         }
-        gameStateLabel.setText(gameState.name());
+
+        sb.setLength(sb.length() - 3);
+        gameStateLabel.setText(sb.toString());
     }
 
     private void redrawBoard() {
