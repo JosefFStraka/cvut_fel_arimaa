@@ -64,8 +64,8 @@ public class BoardMovementHelper {
         return !isFrozen;
     }
 
-    private boolean checkForBackwardsMovement(GamePiece gp) {
-        return gp.getType().getStrength() == 0;
+    private boolean canMoveBackwards(GamePiece gp) {
+        return gp.getType().getStrength() > 1;
     }
 
     public ArrayList<GamePieceMove> getPossibleMoves(Position pos) {
@@ -84,7 +84,7 @@ public class BoardMovementHelper {
 
         //Normal moves
         for (int i = 0; i < 4; i++) {
-            if (checkForBackwardsMovement(gp)) {
+            if (!canMoveBackwards(gp)) {
                 if (gp.getColor() == PlayerColor.GOLD && i == 3) {
                     continue;
                 }
@@ -111,7 +111,7 @@ public class BoardMovementHelper {
         //Pulling
         if (lastPosition != null) {
             for (int i = 0; i < 4; i++) {
-                if (checkForBackwardsMovement(gp)) {
+                if (!canMoveBackwards(gp)) {
                     if (gp.getColor() == PlayerColor.GOLD && i == 3) {
                         continue;
                     }
