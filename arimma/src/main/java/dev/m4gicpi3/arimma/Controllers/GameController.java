@@ -48,7 +48,6 @@ public class GameController {
     private int remainingMoves = 0;
 
 
-
     public GameController() {
         gameState = GameState.BOARD_SETUP;
 
@@ -206,15 +205,18 @@ public class GameController {
             for (int j = 0; j < Settings.FIELD_SIZE; j++) {
                 Position pos = new Position(j, i);
                 GamePiece gp = gameBoard.getPiece(pos);
-                if (gp.getColor() != player.getColor()) continue;
-                if (boardMovementHelper.checkIfMovable(pos)) {
-                    playerCanMove = true;
-                    break;
+                if (gp != null) {
+                    if (gp.getColor() != player.getColor()) continue;
+                    if (boardMovementHelper.checkIfMovable(pos)) {
+                        playerCanMove = true;
+                        break;
+                    }
                 }
             }
         }
         return playerCanMove;
     }
+
     private GamePlayer checkForWin() {
         //Enemy piece on the other side
         for (int i = 0; i < Settings.FIELD_SIZE; i++) {
