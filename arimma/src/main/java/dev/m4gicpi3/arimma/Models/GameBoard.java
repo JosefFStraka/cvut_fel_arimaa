@@ -20,6 +20,7 @@ public class GameBoard {
 
     public String movePiece(Position oldPosition, Position newPosition) {
         GamePiece gp = getPiece(oldPosition);
+        gp.setLastPosition(oldPosition);
         setPiece(oldPosition, null);
         setPiece(newPosition, gp);
         return "";
