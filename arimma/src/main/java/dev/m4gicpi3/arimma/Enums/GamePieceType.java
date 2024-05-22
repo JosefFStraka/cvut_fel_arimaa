@@ -1,10 +1,10 @@
 package dev.m4gicpi3.arimma.Enums;
 
 public enum GamePieceType {
-    ELEPHANT (8, "Elephant"),
-    CAMEL (8, "Camel"),
-    HORSE (2, "Horse"),
-    DOG (2, "Dog"),
+    ELEPHANT (6, "Elephant"),
+    CAMEL (5, "Camel"),
+    HORSE (4, "Horse"),
+    DOG (3, "Dog"),
     CAT (2, "Cat"),
     RABBIT (1, "Rabbit");
 
