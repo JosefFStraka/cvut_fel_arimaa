@@ -11,12 +11,20 @@ import dev.m4gicpi3.arimma.Models.Position;
 import java.util.ArrayList;
 import java.util.logging.Logger;
 
+/**
+ * Helper class for managing game piece movements and trap logic on the game board.
+ */
 public class BoardMovementHelper {
     private static final Logger logger = Logger.getLogger(GameController.class.getName());
     private final GameBoard board;
     private final ArrayList<Position> moveDirections;
     private final ArrayList<Position> trapPositions;
 
+    /**
+     * Constructs a BoardMovementHelper with the specified game board.
+     *
+     * @param board the game board to assist with movements
+     */
     public BoardMovementHelper(GameBoard board) {
         this.board = board;
 
@@ -27,21 +35,33 @@ public class BoardMovementHelper {
         moveDirections.add(new Position(0, 1));
 
         trapPositions = new ArrayList<>(4);
-        trapPositions.add(new Position(2,2));
-        trapPositions.add(new Position(2,5));
-        trapPositions.add(new Position(5,2));
-        trapPositions.add(new Position(5,5));
+        trapPositions.add(new Position(2, 2));
+        trapPositions.add(new Position(2, 5));
+        trapPositions.add(new Position(5, 2));
+        trapPositions.add(new Position(5, 5));
     }
 
+    /**
+     * Checks if a position is a trap.
+     *
+     * @param pos the position to check
+     * @return true if the position is a trap, false otherwise
+     */
     public boolean isTrap(Position pos) {
         for (Position tPos : trapPositions) {
-            if (tPos.getX() == pos.getX() && tPos.getY() == pos.getY()){
+            if (tPos.getX() == pos.getX() && tPos.getY() == pos.getY()) {
                 return true;
             }
         }
         return false;
     }
 
+    /**
+     * Checks if a game piece at a given position is movable.
+     *
+     * @param pos the position of the game piece
+     * @return true if the game piece can move, false otherwise
+     */
     public boolean checkIfMovable(Position pos) {
         GamePiece gp = board.getPiece(pos);
         if (gp == null) return false;
@@ -64,13 +84,33 @@ public class BoardMovementHelper {
         return !isFrozen;
     }
 
+    /**
+     * Checks if a game piece can move backwards based on its strength.
+     *
+     * @param gp the game piece to check
+     * @return true if the game piece can move backwards, false otherwise
+     */
     private boolean canMoveBackwards(GamePiece gp) {
         return gp.getType().getStrength() > 1;
     }
 
+    /**
+     * Gets possible moves for a game piece at a given position.
+     *
+     * @param pos the position of the game piece
+     * @return a list of possible moves
+     */
     public ArrayList<GamePieceMove> getPossibleMoves(Position pos) {
-        return  getPossibleMoves(pos, false);
+        return getPossibleMoves(pos, false);
     }
+
+    /**
+     * Gets possible moves for a game piece at a given position, optionally checking if the piece is movable.
+     *
+     * @param pos the position of the game piece
+     * @param movableCheck whether to check if the piece is movable
+     * @return a list of possible moves
+     */
     public ArrayList<GamePieceMove> getPossibleMoves(Position pos, boolean movableCheck) {
         ArrayList<GamePieceMove> movePositions = new ArrayList<>();
 
@@ -136,6 +176,13 @@ public class BoardMovementHelper {
         return movePositions;
     }
 
+    /**
+     * Checks if there is a friendly piece in the surroundings of a given position.
+     *
+     * @param pos the position to check
+     * @param gp the game piece to compare with
+     * @return true if there is a friendly piece in the surroundings, false otherwise
+     */
     private boolean friendlyInSurroundings(Position pos, GamePiece gp) {
         for (Position dir : moveDirections) {
             Position posInDir = new Position(pos.getX() + dir.getX(), pos.getY() + dir.getY());
@@ -146,6 +193,12 @@ public class BoardMovementHelper {
         }
         return false;
     }
+
+    /**
+     * Executes the trap logic, removing game pieces that are on trap positions without friendly pieces around.
+     *
+     * @return a status message (currently returns an empty string)
+     */
     public String doTrapsLogic() {
         String ret = "";
         for (Position trapPos : trapPositions) {

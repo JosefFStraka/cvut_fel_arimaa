@@ -399,7 +399,6 @@ public class GameController {
 
 
     /// ======= PLAYING ========
-
     private void gameLogic() {
         trapsLogic();
         redrawBoard();
