@@ -46,6 +46,7 @@ public class GameController {
     private Pane selectedGPPane = null;
     private int remainingMoves = 0;
 
+    private long oldTurnTimeNano = 0;
 
     public GameController() {
         gameState = GameState.BOARD_SETUP;
@@ -434,6 +435,8 @@ public class GameController {
 
                 break;
             case PLAYING:
+                addCurrentPlayerTime();
+
                 GamePlayer winner = checkForWin();
                 if (winner != null) {
                     currentPlayer = winner;
@@ -456,6 +459,13 @@ public class GameController {
         }
         updateStatesUI();
         logger.fine("Current player remaining moves: " + remainingMoves);
+    }
+
+    private void addCurrentPlayerTime(){
+        long currentTime = System.nanoTime();
+        long turnTimeNanoDiff = currentTime - oldTurnTimeNano;
+        currentPlayer.setTimeSpendNano( currentPlayer.getTimeSpendNano() + turnTimeNanoDiff );
+        oldTurnTimeNano = currentTime;
     }
 
     private void trapsLogic() {
