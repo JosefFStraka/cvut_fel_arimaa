@@ -199,18 +199,47 @@ public class GameController {
 
 
     /// ======= PLAYING ========
+
+    private boolean checkIfPlayerCanMove(GamePlayer player) {
+        boolean playerCanMove = false;
+        for (int i = 0; i < Settings.FIELD_SIZE; i++) {
+            for (int j = 0; j < Settings.FIELD_SIZE; j++) {
+                Position pos = new Position(j, i);
+                GamePiece gp = gameBoard.getPiece(pos);
+                if (gp.getColor() != player.getColor()) continue;
+                if (boardMovementHelper.checkIfMovable(pos)) {
+                    playerCanMove = true;
+                    break;
+                }
+            }
+        }
+        return playerCanMove;
+    }
     private GamePlayer checkForWin() {
+        //Enemy piece on the other side
         for (int i = 0; i < Settings.FIELD_SIZE; i++) {
             GamePiece gp = gameBoard.getPiece(new Position(i, 0));
             if (gp != null && gp.getColor() == PlayerColor.GOLD && gp.getType().getStrength() == 1) {
+                logger.info("Player " + goldPlayer + " won by reaching other side of board.");
                 return goldPlayer;
             }
         }
         for (int i = 0; i < Settings.FIELD_SIZE; i++) {
             GamePiece gp = gameBoard.getPiece(new Position(i, Settings.FIELD_SIZE - 1));
             if (gp != null && gp.getColor() == PlayerColor.SILVER && gp.getType().getStrength() == 1) {
+                logger.info("Player " + silverPlayer + " won by reaching other side of board.");
                 return silverPlayer;
             }
+        }
+
+        //Enemy cant move any piece
+        if (!checkIfPlayerCanMove(goldPlayer)) {
+            logger.info("Player " + silverPlayer + " won by immobilising enemy.");
+            return silverPlayer;
+        }
+        if (!checkIfPlayerCanMove(silverPlayer)) {
+            logger.info("Player " + goldPlayer + " won by immobilising enemy.");
+            return goldPlayer;
         }
 
         return null;
@@ -407,7 +436,6 @@ public class GameController {
 
                 break;
             case PLAYING:
-
                 GamePlayer winner = checkForWin();
                 if (winner != null) {
                     gameState = GameState.ENDED;
@@ -427,7 +455,7 @@ public class GameController {
             case ENDED:
                 break;
         }
-        updateVisualStates();
+        updateStatesUI();
         logger.fine("Current player remaining moves: " + remainingMoves);
     }
 
@@ -435,7 +463,7 @@ public class GameController {
         boardMovementHelper.doTrapsLogic();
     }
 
-    private void updateVisualStates() {
+    private void updateStatesUI() {
         if (currentPlayer != null) {
             currentPlayerLabel.setText("Current player:" + currentPlayer.getColor().getLongString());
         }
@@ -480,7 +508,7 @@ public class GameController {
                 mainGameGridPane.add(pane, j, i);
             }
         }
-        updateVisualStates();
+        updateStatesUI();
     }
 
     private void resetPiecesOldPosition() {
