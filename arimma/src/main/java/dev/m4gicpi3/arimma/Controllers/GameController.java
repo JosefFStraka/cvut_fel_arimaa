@@ -10,16 +10,19 @@ import dev.m4gicpi3.arimma.Settings;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.scene.image.Image;
 import javafx.scene.Node;
-
-import java.io.InputStream;
+import java.io.*;
+import java.nio.file.Files;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -38,8 +41,12 @@ public class GameController {
     public Label currentPlayerLabel;
     @FXML
     public Label movesRemainingLabel;
+//    @FXML
+//    public Label currentTurnNotaionLabel;
     @FXML
-    public Label currentTurnNotaionLabel;
+    public Button endTurnButton;
+    @FXML
+    public Button saveGameButton;
     @FXML
     private GridPane mainGameGridPane;
     @FXML
@@ -82,8 +89,10 @@ public class GameController {
         logger.info("Initializing");
 
         Stage stage = MainApplication.mainScemeManager.getMainStage();
-        stage.setHeight(Settings.TILE_SIZE * Settings.FIELD_SIZE + 80);
-        stage.setWidth(Settings.TILE_SIZE * (Settings.FIELD_SIZE + 4));
+        stage.setHeight(Settings.TILE_SIZE * Settings.FIELD_SIZE + 60);
+        stage.setWidth(Settings.TILE_SIZE * (Settings.FIELD_SIZE + 4) + 120);
+
+        saveGameButton.setOnMouseClicked(event -> saveGame());
 
         redrawBoard();
         gameLogic();
@@ -107,7 +116,7 @@ public class GameController {
         new Thread(immidieteUpdateTask).start();
     }
 
-    private void setPlayerTimeLabel(GamePlayer pl, String time){
+    private void setPlayerTimeLabel(GamePlayer pl, String time) {
         if (pl == goldPlayer) {
             goldPlayerTimeSpend.setText("Gold time: " + time + "s");
         } else {
@@ -120,7 +129,7 @@ public class GameController {
             ArimmaTurn turn = notationRecord.getTurn(i);
             sb.append(turn.getString()).append("\n");
         }
-        currentTurnNotaionLabel.setText(sb.toString());
+        //currentTurnNotaionLabel.setText(sb.toString());
     }
 
     private void updateNextPlayer() {
@@ -309,6 +318,8 @@ public class GameController {
         remainingMoves = Settings.PLAYER_MAX_MOVES;
         oldTurnTimeNano = System.nanoTime();
         currentTurn = new ArimmaTurn(currentPlayer);
+        endTurnButton.setOnMouseClicked(event -> playing_EndPlayerTurn());
+        endTurnButton.setDisable(false);
         gameLogic();
     }
 
@@ -464,6 +475,10 @@ public class GameController {
         }
     }
 
+    private void playing_EndPlayerTurn() {
+        remainingMoves = 0;
+        gameLogic();
+    }
 
     /// ======= PLAYING ========
     private void gameLogic() {
@@ -524,23 +539,23 @@ public class GameController {
                 playing_PrepareForCurrentPlayer();
                 break;
             case ENDED:
-                currentTurnNotaionLabel.setText(null);
+                endTurnButton.setVisible(false);
                 break;
         }
         updateStatesUI();
         logger.fine("Current player remaining moves: " + remainingMoves);
     }
 
-    private void addCurrentPlayerTime(){
+    private void addCurrentPlayerTime() {
         long currentTime = System.nanoTime();
         long turnTimeNanoDiff = currentTime - oldTurnTimeNano;
-        currentPlayer.setTimeSpendNano( currentPlayer.getTimeSpendNano() + turnTimeNanoDiff );
+        currentPlayer.setTimeSpendNano(currentPlayer.getTimeSpendNano() + turnTimeNanoDiff);
         oldTurnTimeNano = currentTime;
     }
 
     private void trapsLogic() {
         String notation = boardMH.doTrapsLogic();
-        if (currentTurn != null)  {
+        if (currentTurn != null && !Objects.equals(notation, "")) {
             currentTurn.addStep(notation);
         }
 
@@ -611,6 +626,39 @@ public class GameController {
 
     private Node getNodeFromBoardPos(Position pos) {
         return mainGameGridPane.getChildren().get(pos.getY() * Settings.FIELD_SIZE + pos.getX());
+    }
+
+    private void saveGame() {
+        FileChooser fileChooser = new FileChooser();
+        File file = fileChooser.showSaveDialog(MainApplication.mainScemeManager.getMainStage());
+        logger.info("File chosen: " + file);
+        if (file != null) {
+            if (!Files.exists(file.toPath())) {
+                try {
+                    Files.createFile(file.toPath());
+                } catch (IOException e) {
+                    logger.log(Level.SEVERE, "Failed to create file", e);
+                    return;
+                } catch (Exception e) {
+                    logger.log(Level.SEVERE, "Unexpected error occurred while creating file", e);
+                    return;
+                }
+            }
+            try {
+                BufferedWriter out = new BufferedWriter(new FileWriter(file));
+                for (int i = 0; i < notationRecord.getTurnsCount(); i++) {
+                    final ArimmaTurn turn = notationRecord.getTurn(i);
+                    out.write(turn.getString() + "\n");
+                }
+                out.close();
+            } catch (IOException e) {
+                logger.log(Level.SEVERE, "Writing to file failed", e);
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Unexpected error occurred while writing file", e);
+            }
+            logger.info("File saved as " + file);
+        }
+
     }
 
     private Image fetchPieceImage(GamePiece piece) {

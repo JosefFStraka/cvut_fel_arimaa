@@ -16,7 +16,9 @@
             <Label fx:id="movesRemainingLabel"> </Label>
             <Label fx:id="goldPlayerTimeSpend"> </Label>
             <Label fx:id="silverPlayerTimeSpend"> </Label>
-            <Label fx:id="currentTurnNotaionLabel"> </Label>
+            <!--<Label fx:id="currentTurnNotaionLabel"> </Label>!-->
+            <Button fx:id="endTurnButton" disable="true">End turn</Button>
+            <Button fx:id="saveGameButton">Save game</Button>
         </FlowPane>
     </left>
     <center>
