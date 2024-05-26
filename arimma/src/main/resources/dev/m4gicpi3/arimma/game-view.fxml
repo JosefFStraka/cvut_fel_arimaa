@@ -16,6 +16,7 @@
             <Label fx:id="movesRemainingLabel"> </Label>
             <Label fx:id="goldPlayerTimeSpend"> </Label>
             <Label fx:id="silverPlayerTimeSpend"> </Label>
+            <Label fx:id="currentTurnNotaionLabel"> </Label>
         </FlowPane>
     </left>
     <center>

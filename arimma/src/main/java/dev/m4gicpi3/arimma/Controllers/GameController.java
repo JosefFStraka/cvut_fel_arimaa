@@ -39,6 +39,8 @@ public class GameController {
     @FXML
     public Label movesRemainingLabel;
     @FXML
+    public Label currentTurnNotaionLabel;
+    @FXML
     private GridPane mainGameGridPane;
     @FXML
     public FlowPane leftPane;
@@ -52,6 +54,7 @@ public class GameController {
     private final GamePlayer goldPlayer;
     private final GamePlayer silverPlayer;
     private GamePlayer currentPlayer;
+    private ArimmaNotationRecord notationRecord;
 
     private GamePiece selectedGP = null;
     private GamePiece selectedOtherGpToMove = null;
@@ -59,6 +62,8 @@ public class GameController {
     private int remainingMoves = 0;
 
     private long oldTurnTimeNano = 0;
+
+    private ArimmaTurn currentTurn = null;
 
     public GameController() {
         gameState = GameState.BOARD_SETUP;
@@ -69,6 +74,8 @@ public class GameController {
         goldPlayer = new GamePlayer(PlayerColor.GOLD, false);
         silverPlayer = new GamePlayer(PlayerColor.SILVER, false);
         currentPlayer = null;
+
+        notationRecord = new ArimmaNotationRecord();
     }
 
     public void initialize() {
@@ -108,14 +115,26 @@ public class GameController {
         } else {
             silverPlayerTimeSpend.setText("Silver time: " + time + "s");
         }
+
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < notationRecord.getTurnsCount(); i++) {
+            ArimmaTurn turn = notationRecord.getTurn(i);
+            sb.append(turn.getString()).append("\n");
+        }
+        currentTurnNotaionLabel.setText(sb.toString());
     }
 
     private void updateNextPlayer() {
+        currentPlayer.setTurnNumber(currentPlayer.getTurnNumber() + 1);
+        notationRecord.addTurn(currentTurn);
+
         if (currentPlayer == goldPlayer) {
             currentPlayer = silverPlayer;
         } else {
             currentPlayer = goldPlayer;
         }
+        currentTurn = new ArimmaTurn(currentPlayer);
         logger.info("Switched player - current:" + currentPlayer.getColor().getLongString());
     }
 
@@ -183,7 +202,9 @@ public class GameController {
     private void boardSetup_HandleTileClicked(Position pos) {
         logger.info("Tile clicked");
         if (selectedGP != null && gameBoard.getPiece(pos) == null) {
-            gameBoard.setPiece(pos, selectedGP);
+            String notation = gameBoard.setPiece(pos, selectedGP);
+            currentTurn.addStep(notation);
+
             gamePiecesToPlace.remove(selectedGP);
             selectedGP = null;
             remainingMoves -= 1;
@@ -196,6 +217,7 @@ public class GameController {
     private void boardSetup_InitForCurrentPlayer() {
         logger.info("Preparing board for pieces setup");
         gamePiecesToPlace = new ArrayList<>(16);
+        currentTurn = new ArimmaTurn(currentPlayer);
 
         for (GamePieceType gpt : Settings.gamePieceTypes) {
             int count = Settings.getGamePiecesInitCount(gpt);
@@ -288,12 +310,14 @@ public class GameController {
     private void prepareGameForPlaying() {
         remainingMoves = Settings.PLAYER_MAX_MOVES;
         oldTurnTimeNano = System.nanoTime();
+        currentTurn = new ArimmaTurn(currentPlayer);
         gameLogic();
     }
 
     private void playing_HandlePossibleMoveClicked(GamePieceMove gpm) {
         logger.fine("Moving piece - " + gpm);
-        gameBoard.movePiece(gpm.getFrom(), gpm.getTo());
+        String notation = gameBoard.movePiece(gpm.getFrom(), gpm.getTo());
+        currentTurn.addStep(notation);
         remainingMoves -= 1;
         selectedGP = null;
         gameLogic();
@@ -311,7 +335,8 @@ public class GameController {
         }
         selectedOtherGpToMove = owner;
 
-        gameBoard.movePiece(gpm.getFrom(), gpm.getTo());
+        String notation = gameBoard.movePiece(gpm.getFrom(), gpm.getTo());
+        currentTurn.addStep(notation);
 
         remainingMoves -= 1;
         gameLogic();
@@ -319,8 +344,11 @@ public class GameController {
 
     private void playing_HandlePossiblePushClicked(GamePieceMove gpm, GamePieceMove originalGPM) {
         logger.info("Pushing piece - " + gpm);
-        gameBoard.movePiece(gpm.getFrom(), gpm.getTo());
-        gameBoard.movePiece(originalGPM.getFrom(), originalGPM.getTo());
+        String notation1 = gameBoard.movePiece(gpm.getFrom(), gpm.getTo());
+        currentTurn.addStep(notation1);
+        String notation2 = gameBoard.movePiece(originalGPM.getFrom(), originalGPM.getTo());
+        currentTurn.addStep(notation2);
+
         remainingMoves -= 2;
         selectedGP = null;
         selectedOtherGpToMove = null;
@@ -441,11 +469,9 @@ public class GameController {
 
     /// ======= PLAYING ========
     private void gameLogic() {
-        trapsLogic();
-        redrawBoard();
-
         switch (gameState) {
             case BOARD_SETUP:
+                redrawBoard();
                 if (currentPlayer == null) {
                     logger.info("Preparing fresh board");
                     currentPlayer = goldPlayer;
@@ -476,6 +502,9 @@ public class GameController {
                 break;
             case PLAYING:
                 addCurrentPlayerTime();
+                trapsLogic();
+
+                redrawBoard();
 
                 GamePlayer winner = checkForWin();
                 if (winner != null) {
@@ -487,7 +516,9 @@ public class GameController {
                 }
 
                 if (remainingMoves == 0) {
+
                     resetPiecesOldPosition();
+
                     updateNextPlayer();
                     remainingMoves = Settings.PLAYER_MAX_MOVES;
                 }
@@ -495,6 +526,7 @@ public class GameController {
                 playing_PrepareForCurrentPlayer();
                 break;
             case ENDED:
+                currentTurnNotaionLabel.setText(null);
                 break;
         }
         updateStatesUI();
@@ -509,7 +541,11 @@ public class GameController {
     }
 
     private void trapsLogic() {
-        boardMH.doTrapsLogic();
+        String notation = boardMH.doTrapsLogic();
+        if (currentTurn != null)  {
+            currentTurn.addStep(notation);
+        }
+
     }
 
     private void updateStatesUI() {
