@@ -7,8 +7,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.Objects;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.logging.*;
 
 public class MainApplication extends Application {
     private static final Logger logger = Logger.getLogger(MainApplication.class.getName());
@@ -26,6 +25,14 @@ public class MainApplication extends Application {
     }
 
     public static void main(String[] args) {
+        for (String arg : args) {
+            if (arg.equals("-nolog")) {
+                //https://stackoverflow.com/a/3363747 RAAAHHH
+                LogManager.getLogManager().reset();
+            }
+        }
+
+
         logger.info("main");
 
         Logger.getGlobal().setLevel(Level.FINE);
