@@ -108,13 +108,13 @@ public class BoardMovementHelper {
      * Gets possible moves for a game piece at a given position, optionally checking if the piece is movable.
      *
      * @param pos the position of the game piece
-     * @param movableCheck whether to check if the piece is movable
+     * @param moveCheck whether to check if the piece is movable and can go backwards
      * @return a list of possible moves
      */
-    public ArrayList<GamePieceMove> getPossibleMoves(Position pos, boolean movableCheck) {
+    public ArrayList<GamePieceMove> getPossibleMoves(Position pos, boolean moveCheck) {
         ArrayList<GamePieceMove> movePositions = new ArrayList<>();
 
-        if (movableCheck && !checkIfMovable(pos)) {
+        if (moveCheck && !checkIfMovable(pos)) {
             return movePositions;
         }
 
@@ -124,7 +124,7 @@ public class BoardMovementHelper {
 
         //Normal moves
         for (int i = 0; i < 4; i++) {
-            if (!canMoveBackwards(gp)) {
+            if (moveCheck && !canMoveBackwards(gp)) {
                 if (gp.getColor() == PlayerColor.GOLD && i == 3) {
                     continue;
                 }
@@ -151,7 +151,7 @@ public class BoardMovementHelper {
         //Pulling
         if (lastPosition != null) {
             for (int i = 0; i < 4; i++) {
-                if (!canMoveBackwards(gp)) {
+                if (moveCheck && !canMoveBackwards(gp)) {
                     if (gp.getColor() == PlayerColor.GOLD && i == 3) {
                         continue;
                     }
@@ -200,14 +200,20 @@ public class BoardMovementHelper {
      * @return a status message (currently returns an empty string)
      */
     public String doTrapsLogic() {
-        String ret = "";
+        StringBuilder sb = new StringBuilder();
         for (Position trapPos : trapPositions) {
             GamePiece gp = board.getPiece(trapPos);
             if (gp != null && !friendlyInSurroundings(trapPos, gp)) {
+                sb.append(ArimmaNotationHelper.getNotationFromGP(gp))
+                        .append(ArimmaNotationHelper.getNotationFromPos(trapPos))
+                        .append("x ");
                 board.setPiece(trapPos, null);
             }
         }
-        return ret;
+        if (!sb.isEmpty()) {
+            sb.setLength(sb.length() - 1);
+        }
+        return sb.toString();
     }
 
 }
