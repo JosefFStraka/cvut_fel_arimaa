@@ -9,7 +9,7 @@ public enum PlayerColor {
         this.c = c;
     }
 
-    char getChar() {
+    public char getChar() {
         return c;
     }
 
