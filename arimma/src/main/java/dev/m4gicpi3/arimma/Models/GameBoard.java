@@ -1,6 +1,7 @@
 package dev.m4gicpi3.arimma.Models;
 
 import dev.m4gicpi3.arimma.Controllers.GameController;
+import dev.m4gicpi3.arimma.Helpers.ArimmaNotationHelper;
 import dev.m4gicpi3.arimma.Settings;
 
 import java.util.logging.Logger;
@@ -41,8 +42,12 @@ public class GameBoard {
         GamePiece gp = getPiece(oldPosition);
         gp.setLastPosition(oldPosition);
         setPiece(oldPosition, null);
-        setPiece(newPosition, gp);
-        return "";
+        String notation = setPiece(newPosition, gp);
+        Position diff = new Position(
+                newPosition.getX() - oldPosition.getX(),
+                newPosition.getY() - oldPosition.getY()
+        );
+        return notation + ArimmaNotationHelper.getNotationDirection(diff.getX(), diff.getY());
     }
 
     /**
@@ -65,14 +70,17 @@ public class GameBoard {
     /**
      * Sets a game piece at a specified position.
      *
-     * @param pos the position to set the game piece at
+     * @param pos   the position to set the game piece at
      * @param piece the game piece to set
-     * @return a status message (currently returns an empty string)
+     * @return a Arimma notation for piece setup - {PieceCode}{Position}
      */
     public String setPiece(Position pos, GamePiece piece) {
         logger.finest("Setting piece " + piece + " at " + pos);
         if (isPositionInbound(pos)) {
             board[pos.getY()][pos.getX()] = piece;
+        }
+        if (piece != null) {
+            return ArimmaNotationHelper.getNotationFromGP(piece) + ArimmaNotationHelper.getNotationFromPos(pos);
         }
         return "";
     }
