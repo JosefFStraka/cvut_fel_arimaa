@@ -40,9 +40,7 @@ public class ArimmaTurn {
         turnSteps = new ArrayList<>(4);
     }
     public ArimmaTurn(GamePlayer player) {
-        this.index = player.getTurnNumber();
-        this.playerColor = player.getColor();
-        turnSteps = new ArrayList<>(4);
+        this(player.getTurnNumber(), player.getColor());
     }
 
     public void addStep(String step) {

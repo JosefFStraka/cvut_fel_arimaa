@@ -54,7 +54,7 @@ public class GameController {
     private final GamePlayer goldPlayer;
     private final GamePlayer silverPlayer;
     private GamePlayer currentPlayer;
-    private ArimmaNotationRecord notationRecord;
+    private final ArimmaNotationRecord notationRecord;
 
     private GamePiece selectedGP = null;
     private GamePiece selectedOtherGpToMove = null;
@@ -88,7 +88,7 @@ public class GameController {
         redrawBoard();
         gameLogic();
 
-        Task<Void> immidieteUpdateTask = new Task<Void>() {
+        Task<Void> immidieteUpdateTask = new Task<>() {
             @Override
             protected Void call() throws Exception {
                 DecimalFormat df = new DecimalFormat("#.#");
@@ -97,9 +97,7 @@ public class GameController {
                         final long diffNano = System.nanoTime() - oldTurnTimeNano;
                         final double currentPlayerTime = TimeUnit.SECONDS.convert(currentPlayer.getTimeSpendNano() + diffNano, TimeUnit.NANOSECONDS);
                         String currentPlayerTimeString = df.format(currentPlayerTime);
-                        Platform.runLater(() -> {
-                            setPlayerTimeLabel(currentPlayer, currentPlayerTimeString);
-                        });
+                        Platform.runLater(() -> setPlayerTimeLabel(currentPlayer, currentPlayerTimeString));
                     }
                     Thread.sleep(20);
                 }
