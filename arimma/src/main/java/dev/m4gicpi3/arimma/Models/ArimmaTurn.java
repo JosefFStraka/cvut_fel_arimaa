@@ -39,6 +39,11 @@ public class ArimmaTurn {
         this.playerColor = playerColor;
         turnSteps = new ArrayList<>(4);
     }
+    public ArimmaTurn(GamePlayer player) {
+        this.index = player.getTurnNumber();
+        this.playerColor = player.getColor();
+        turnSteps = new ArrayList<>(4);
+    }
 
     public void addStep(String step) {
         turnSteps.add(step);
@@ -50,10 +55,14 @@ public class ArimmaTurn {
         }
 
         StringBuilder sb = new StringBuilder();
+        sb.append(playerColor.getChar()).append(index).append(" ");
+
         for (String step : turnSteps) {
             sb.append(step).append(" ");
         }
-        sb.setLength(sb.length() - 1);
+        if (!sb.isEmpty()) {
+            sb.setLength(sb.length() - 1);
+        }
         return sb.toString();
     }
 
