@@ -7,6 +7,8 @@ import dev.m4gicpi3.arimma.Helpers.BoardMovementHelper;
 import dev.m4gicpi3.arimma.MainApplication;
 import dev.m4gicpi3.arimma.Models.*;
 import dev.m4gicpi3.arimma.Settings;
+import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
@@ -16,7 +18,9 @@ import javafx.scene.image.Image;
 import javafx.scene.Node;
 
 import java.io.InputStream;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -27,6 +31,14 @@ public class GameController {
     @FXML
     public Label gameStateLabel;
     @FXML
+    public Label goldPlayerTimeSpend;
+    @FXML
+    public Label silverPlayerTimeSpend;
+    @FXML
+    public Label currentPlayerLabel;
+    @FXML
+    public Label movesRemainingLabel;
+    @FXML
     private GridPane mainGameGridPane;
     @FXML
     public FlowPane leftPane;
@@ -35,7 +47,7 @@ public class GameController {
     // === UI ELEMENTS ===
 
     private final GameBoard gameBoard;
-    private final BoardMovementHelper boardMovementHelper;
+    private final BoardMovementHelper boardMH;
     private GameState gameState;
     private final GamePlayer goldPlayer;
     private final GamePlayer silverPlayer;
@@ -52,7 +64,7 @@ public class GameController {
         gameState = GameState.BOARD_SETUP;
 
         gameBoard = new GameBoard();
-        boardMovementHelper = new BoardMovementHelper(gameBoard);
+        boardMH = new BoardMovementHelper(gameBoard);
 
         goldPlayer = new GamePlayer(PlayerColor.GOLD, false);
         silverPlayer = new GamePlayer(PlayerColor.SILVER, false);
@@ -68,6 +80,34 @@ public class GameController {
 
         redrawBoard();
         gameLogic();
+
+        Task<Void> immidieteUpdateTask = new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                DecimalFormat df = new DecimalFormat("#.#");
+                while (gameState != GameState.ENDED) {
+                    if (gameState == GameState.PLAYING) {
+                        final long diffNano = System.nanoTime() - oldTurnTimeNano;
+                        final double currentPlayerTime = TimeUnit.SECONDS.convert(currentPlayer.getTimeSpendNano() + diffNano, TimeUnit.NANOSECONDS);
+                        String currentPlayerTimeString = df.format(currentPlayerTime);
+                        Platform.runLater(() -> {
+                            setPlayerTimeLabel(currentPlayer, currentPlayerTimeString);
+                        });
+                    }
+                    Thread.sleep(20);
+                }
+                return null;
+            }
+        };
+        new Thread(immidieteUpdateTask).start();
+    }
+
+    private void setPlayerTimeLabel(GamePlayer pl, String time){
+        if (pl == goldPlayer) {
+            goldPlayerTimeSpend.setText("Gold time: " + time + "s");
+        } else {
+            silverPlayerTimeSpend.setText("Silver time: " + time + "s");
+        }
     }
 
     private void updateNextPlayer() {
@@ -205,7 +245,7 @@ public class GameController {
                 GamePiece gp = gameBoard.getPiece(pos);
                 if (gp != null) {
                     if (gp.getColor() != player.getColor()) continue;
-                    if (boardMovementHelper.checkIfMovable(pos)) {
+                    if (boardMH.checkIfMovable(pos)) {
                         playerCanMove = true;
                         break;
                     }
@@ -247,6 +287,7 @@ public class GameController {
 
     private void prepareGameForPlaying() {
         remainingMoves = Settings.PLAYER_MAX_MOVES;
+        oldTurnTimeNano = System.nanoTime();
         gameLogic();
     }
 
@@ -303,7 +344,7 @@ public class GameController {
             selectedNode.getStyleClass().add("game-highlight-possible-push");
         }
 
-        ArrayList<GamePieceMove> possibleMoves = boardMovementHelper.getPossibleMoves(gpm.getTo(), false);
+        ArrayList<GamePieceMove> possibleMoves = boardMH.getPossibleMoves(gpm.getTo(), false);
         for (GamePieceMove possibleGPM : possibleMoves) {
 
             Node possibleMoveNode = getNodeFromBoardPos(possibleGPM.getTo());
@@ -329,7 +370,7 @@ public class GameController {
             selectedNode.getStyleClass().add("game-highlight-possible-move");
         }
 
-        ArrayList<GamePieceMove> movePositions = boardMovementHelper.getPossibleMoves(pos);
+        ArrayList<GamePieceMove> movePositions = boardMH.getPossibleMoves(pos);
 
         for (GamePieceMove gpm : movePositions) {
             logger.finest("Adding " + gpm + " to possible moves of " + gp + " at " + pos);
@@ -371,7 +412,7 @@ public class GameController {
             for (int j = 0; j < Settings.FIELD_SIZE; j++) {
                 Position curPos = new Position(j, i);
                 GamePiece gp = gameBoard.getPiece(curPos);
-                if (gp != null && gp.getColor() == currentPlayer.getColor() && boardMovementHelper.checkIfMovable(curPos)) {
+                if (gp != null && gp.getColor() == currentPlayer.getColor() && boardMH.checkIfMovable(curPos)) {
 
                     Pane pane = (Pane) mainGameGridPane.getChildren().get(i * Settings.FIELD_SIZE + j);
                     if (pane != null) {
@@ -468,27 +509,22 @@ public class GameController {
     }
 
     private void trapsLogic() {
-        boardMovementHelper.doTrapsLogic();
+        boardMH.doTrapsLogic();
     }
 
     private void updateStatesUI() {
-        StringBuilder sb = new StringBuilder(" ");
-        sb.append(gameState.name());
-        sb.append(" | ");
-
-        if (gameState == GameState.ENDED) {
-            sb.append("Winner is ").append(currentPlayer.getColor().getLongString()).append(" player! | ");
+        gameStateLabel.setText("Game " + gameState.name());
+        if (currentPlayer != null) {
+            currentPlayerLabel.setText("Curren player: " + currentPlayer.getColor().getLongString());
         } else {
-            if (currentPlayer != null) {
-                sb.append("Current player:").append(currentPlayer.getColor().getLongString()).append(" | ");
-            }
-            if (gameState != GameState.BOARD_SETUP) {
-                sb.append("Remaining moves:").append(remainingMoves).append(" | ");
-            }
+            currentPlayerLabel.setText(null);
         }
 
-        sb.setLength(sb.length() - 3);
-        gameStateLabel.setText(sb.toString());
+        if (gameState == GameState.PLAYING) {
+            movesRemainingLabel.setText("Moves remaining: " + remainingMoves);
+        } else {
+            movesRemainingLabel.setText(null);
+        }
     }
 
     private void redrawBoard() {
@@ -514,7 +550,7 @@ public class GameController {
                 pane.setMinHeight(Settings.TILE_SIZE);
                 pane.setMinWidth(Settings.TILE_SIZE);
 
-                if (boardMovementHelper.isTrap(currentPos)) {
+                if (boardMH.isTrap(currentPos)) {
                     pane.getStyleClass().add("trap");
                 } else {
                     pane.getStyleClass().add((i + j) % 2 == 0 ? "odd" : "even");

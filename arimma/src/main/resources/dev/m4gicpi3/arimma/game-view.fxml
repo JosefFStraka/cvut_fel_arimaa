@@ -8,12 +8,14 @@
             fx:controller="dev.m4gicpi3.arimma.Controllers.GameController"
             >
     <top>
-        <HBox>
-            <Label fx:id="gameStateLabel"> </Label>
-        </HBox>
     </top>
     <left>
         <FlowPane fx:id="leftPane" alignment="CENTER" orientation="VERTICAL">
+            <Label fx:id="gameStateLabel"> </Label>
+            <Label fx:id="currentPlayerLabel"> </Label>
+            <Label fx:id="movesRemainingLabel"> </Label>
+            <Label fx:id="goldPlayerTimeSpend"> </Label>
+            <Label fx:id="silverPlayerTimeSpend"> </Label>
         </FlowPane>
     </left>
     <center>
