@@ -6,6 +6,7 @@ public class GamePlayer {
     private final PlayerColor color;
     private final boolean isBot;
     private long timeSpendNano;
+    private int turnNumber;
 
     public PlayerColor getColor() {
         return color;
@@ -23,8 +24,17 @@ public class GamePlayer {
         this.timeSpendNano = timeSpendNano;
     }
 
+    public int getTurnNumber() {
+        return turnNumber;
+    }
+
+    public void setTurnNumber(int turnNumber) {
+        this.turnNumber = turnNumber;
+    }
+
     public GamePlayer(PlayerColor color, boolean isBot) {
         this.color = color;
         this.isBot = isBot;
+        turnNumber = 1;
     }
 }
