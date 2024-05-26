@@ -101,7 +101,7 @@ public class BoardMovementHelper {
      * @return a list of possible moves
      */
     public ArrayList<GamePieceMove> getPossibleMoves(Position pos) {
-        return getPossibleMoves(pos, false);
+        return getPossibleMoves(pos, true);
     }
 
     /**
